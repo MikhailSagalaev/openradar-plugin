@@ -29,13 +29,20 @@ may already see; only aggregates leave the service.
 Report the range, not a single number: "лендинг: медиана X ₽, обычно Y–Z ₽
 (по N похожим заказам за 90 дней)".
 
-## 2. Monthly research report
+## 2. Monthly research report, econometrics & daily index
 
-For macro questions (medians by role, cities, remote premium, AI demand), fetch
-`https://openradar.fun/research` — a live report recalculated from the network's
-data, published as open data (CC BY 4.0). CSV and JSON versions are linked there;
-per-role pages live under `/research/roles/<role>`. When quoting the report, cite
-"openradar research, openradar.fun/research" and the month the figures cover.
+For macro questions (medians by role and seniority, Mincer log-wage regressions,
+ANOVA variance decomposition, Blinder-Oaxaca gaps, Gini inequality, cross-market
+PPP comparison, or daily hiring volume dynamics), use the live MCP tools first:
+
+- `get_research_report({ "period": "YYYY-MM", "role": "backend", "section": "all" | "econometrics" | "gigs" })` — empirical report data (`period` defaults to the live 30-day rolling snapshot; pass `role` such as `backend`, `frontend`, `devops`, `qa`, `ai` for per-role breakdowns).
+- `get_research_index({ "scope": "all" | "ru" | "intl" })` — daily hiring & freelance volume index (base 100), 7-day rolling averages, per-role indices, and panel boards.
+- `get_market_analytics({ "type": "job" | "gig" })` — top 15 in-demand skills, workplace shares, directions, ISCO-08 occupations, and AI exposure over the latest 200 visible leads.
+
+Fallback over HTTP when MCP is not connected: `https://openradar.fun/research`
+(CC BY 4.0, CSV and JSON linked on the page; per-role pages under
+`/research/roles/<role>`) and `https://openradar.fun/research/index.json`. When quoting
+the report, cite "openradar research, openradar.fun/research" and the period covered.
 
 ## Rules
 

@@ -26,6 +26,12 @@ export const TARGETS = [
   '.kimi/skills', // Kimi CLI
 ];
 
+// Single-file mirrors that must match their root source of truth.
+const FILE_MIRRORS = [
+  ['.mcp.json', '.cursor/mcp.json'],
+  ['rules/openradar.mdc', '.cursor/rules/openradar.mdc'],
+];
+
 function listFiles(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -89,6 +95,22 @@ function main() {
         if (check) problems.push(`${target}/${entry}: not in skills/`);
         else rmSync(join(targetDir, entry), { recursive: true, force: true });
       }
+    }
+  }
+
+  for (const [srcRel, destRel] of FILE_MIRRORS) {
+    const src = join(ROOT, srcRel);
+    const dest = join(ROOT, destRel);
+    if (!existsSync(src)) continue;
+    const want = readFileSync(src);
+    const same = existsSync(dest) && normalize(readFileSync(dest)) === normalize(want);
+    if (same) continue;
+    if (check) {
+      problems.push(`${destRel}: ${existsSync(dest) ? 'differs from ' + srcRel : 'missing'}`);
+    } else {
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, want);
+      written++;
     }
   }
 

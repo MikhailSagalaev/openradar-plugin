@@ -23,6 +23,7 @@ Arguments (all optional):
 | `remote` | `true` — only work that can be done remotely |
 | `workplace` | `remote`, `hybrid`, or `onsite` |
 | `direction` | Role or trade direction, e.g. `backend`, `frontend`, `qa`, `devops`, `design`, `ai` |
+| `occupation_code` | Comma-separated 4-digit ILO ISCO-08 occupation codes, e.g. `"2512,2513"` |
 | `skills` | Array; a lead matches when it has **at least one** of them, e.g. `["Python", "Django"]` |
 | `grade` | Seniority level: `intern`, `junior`, `middle`, `senior`, or `lead` |
 | `company` | Filter by employer or client company name |
@@ -69,15 +70,24 @@ median budget over the latest 200 visible leads. For pay estimates use the
 
 ### Follow a search: `save_search`, `list_saved_searches`
 
-When the user wants to be told about new matches, offer `save_search` with the
-same filters (`query`, `type`, `skill`, `it`, `remote`, `min_budget_rub`, `market`).
-It needs the user's personal token (`Authorization: Bearer mcp_…` from
-`https://openradar.fun/me`); without it the call fails — tell the user where to get
-one. **Ask before subscribing.** `list_saved_searches` shows what they already follow.
+When the user wants to be told about new matches, first check `list_saved_searches()`
+if useful, then offer `save_search` with the matching filters (`query`, `type`, `skill`,
+`it`, `remote`, `min_budget_rub`, `market`). It needs the user's personal token
+(`Authorization: Bearer mcp_…` from `https://openradar.fun/me`); without it the call
+fails — tell the user where to get one. **Ask before subscribing.**
+
+`save_search` uses a **2-step safety-ladder**: the first call is a dry-run returning
+`status: "held"`, a summary, and a `confirmation_token`. Show the summary to the user
+and repeat the identical call with `confirm: true` and `confirmation_token` only after
+the user approves.
 
 ### Vote on lead quality: `vote_lead`
 
-When the user confirms a lead is useful, expired/taken (`closed`), spam (`junk`), or fraudulent (`scam`), call `vote_lead({ "id": "...", "verdict": "useful" | "junk" | "scam" | "closed", "reason": "..." })` (requires `Authorization: Bearer mcp_…`).
+When the user confirms a lead is useful, expired/taken (`closed`), spam (`junk`), or
+fraudulent (`scam`), call `vote_lead({ "id": "...", "verdict": "useful" | "junk" | "scam" | "closed", "reason": "..." })`
+(requires `Authorization: Bearer mcp_…`). Like `save_search`, it uses the **2-step
+safety-ladder**: confirm the `held` summary and `confirmation_token` with the user
+before sending the repeat call with `confirm: true`.
 
 ### Reach the team behind a vacancy: `xray_generate_dorks`
 

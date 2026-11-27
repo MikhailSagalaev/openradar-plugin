@@ -15,10 +15,16 @@
 | `skills/submit-lead` | Отправка найденной вакансии или заказа через MCP `submit_lead` (с токеном `Bearer mcp_…`), на свой узел (`POST /api/v2/ingest/<id>`) или напрямую в хаб по протоколу `radar/2.observation` |
 | `commands/orders.md` | `/orders <запрос>` — свежие подходящие заказы и вакансии компактной таблицей |
 | `commands/market.md` | `/market <навык или роль>` — оценка рыночной оплаты (p25, медиана, p75) |
+| `commands/xray.md` | `/xray <компания> [роль]` — X-Ray поиск тимлидов и нанимающих менеджеров + шаблон письма |
+| `commands/research.md` | `/research [роль \| ru \| intl]` — эмпирическая эконометрика рынка и дневной индекс |
+| `commands/subscribe.md` | `/subscribe <запрос>` — подписка на уведомления по поиску в Telegram или на вебхук |
+| `rules/openradar.mdc` | Правила для Cursor / Open Plugins (синхронизируется в `.cursor/rules/`) |
 | `agents/lead-scout.md` | Read-only агент-скаут: следит за заданными запросами и собирает дельта-дайджест |
-| `.mcp.json` | Конфигурация MCP-сервера `https://openradar.fun/mcp` (гостевой доступ без ключа) |
+| `.mcp.json` | Конфигурация MCP-сервера `https://openradar.fun/mcp` (синхронизируется в `.cursor/mcp.json`) |
+| `.cursor-plugin/plugin.json` | Нативный манифест плагина для Cursor / Open Plugins |
 | `.grok-plugin/plugin.json` | Манифест плагина для Grok Build / xAI Plugin Marketplace |
-| `scripts/sync-skills.mjs` | Синхронизирует `skills/` во все папки скиллов популярных агентских CLI |
+| `.claude-plugin/plugin.json` | Манифест плагина для Claude Code |
+| `scripts/sync-skills.mjs` | Синхронизирует `skills/`, `rules/openradar.mdc` и `.mcp.json` во все папки агентских CLI |
 | `scripts/test-mcp-harness.mjs` | Автоматический тест-харнесс JSON-RPC для проверки живого MCP-эндпоинта |
 
 ## Подключение MCP-сервера
@@ -49,18 +55,19 @@
 
 | Инструмент | Аргументы | Что возвращает |
 |---|---|---|
-| `search_leads` | `query`, `type` (`job`\|`gig`), `market` (`ru`\|`intl`), `remote` (bool), `workplace` (`remote`\|`hybrid`\|`onsite`), `direction`, `skills` (массив, любой из), `grade` (`intern`..`lead`), `company`, `has_budget` (bool), `min_budget_rub`, `min_budget`, `since` (`"24h"`, `"7d"` или ISO-дата), `sort` (`new`\|`score`\|`budget`\|`relevance`), `limit` (1–50, по умолчанию 10), `offset` | `{ results: [{ id, type, title, budget, currency, market, where, workplace_type, direction, grade, company, skills, score, url, published_at }], next_offset }` |
+| `search_leads` | `query`, `type` (`job`\|`gig`), `market` (`ru`\|`intl`), `remote` (bool), `workplace` (`remote`\|`hybrid`\|`onsite`), `direction`, `occupation_code` (ISCO-08), `skills` (массив, любой из), `grade` (`intern`..`lead`), `company`, `has_budget` (bool), `min_budget_rub`, `min_budget`, `since` (`"24h"`, `"7d"` или ISO-дата), `sort` (`new`\|`score`\|`budget`\|`relevance`), `limit` (1–50, по умолчанию 10), `offset` | `{ results: [{ id, type, title, budget, currency, market, where, workplace_type, direction, occupation_code, grade, company, skills, score, url, published_at }], next_offset }` |
 | `get_lead_details` | `id` | Полный текст, контакты (если позволяет уровень доступа), источник, голоса и бюджет |
 | `estimate_compensation` | `type` (`job`\|`gig`, обязателен), `title`, `skills`, `grade`, `currency` | Рыночная вилка оплаты (p25, медиана, p75), размер выборки и типичные навыки |
-| `submit_lead` | `title`, `text`, `type` (`job`\|`gig`), `url`, `budget`, `currency`, `skills`, `remote`, `author`, `city` | Отправка новой вакансии или заказа в сеть (нужен личный токен) |
-| `vote_lead` | `id`, `verdict` (`useful`\|`junk`\|`scam`\|`closed`), `reason` | Голос за качество или актуальность поста (нужен личный токен) |
-| `get_market_analytics` | `type` | Топ востребованных навыков и медианный бюджет по последним 200 видимым лидам |
-| `save_search` | `query`, `type`, `skill`, `it`, `remote`, `min_budget_rub`, `market` | Подписка на поиск: новые подходящие лиды приходят в Telegram или на вебхук не чаще раза в 15 минут (нужен личный токен) |
+| `submit_lead` | `title`, `text`, `type` (`job`\|`gig`), `url`, `budget`, `currency`, `skills`, `remote`, `author`, `city`, `confirm`, `confirmation_token` | Отправка новой вакансии или заказа в сеть (нужен личный токен + 2-шаговое подтверждение) |
+| `vote_lead` | `id`, `verdict` (`useful`\|`junk`\|`scam`\|`closed`), `reason`, `confirm`, `confirmation_token` | Голос за качество или актуальность поста (нужен личный токен + 2-шаговое подтверждение) |
+| `get_market_analytics` | `type` | Топ навыков, доли форматов, направления, ISCO-08, AI-экспозиция и медиана по последним 200 видимым лидам |
+| `get_research_report` | `period` (`YYYY-MM`), `role`, `section` (`all`\|`econometrics`\|`gigs`) | Живой 30-дневный или архивный эконометрический отчёт (тепловые карты, Mincer OLS, ANOVA, Оахака, Джини/Тейл/HHI) |
+| `get_research_index` | `scope` (`all`\|`ru`\|`intl`) | Дневной индекс активности найма и фриланса (база 100), 7-дневное скользящее среднее и разбивка по ролям |
+| `save_search` | `query`, `type`, `skill`, `it`, `remote`, `min_budget_rub`, `market`, `confirm`, `confirmation_token` | Подписка на поиск: новые лиды приходят в Telegram или на вебхук не чаще раза в 15 мин (личный токен + 2-шаговое подтверждение) |
 | `list_saved_searches` | — | Список активных подписок пользователя и статус привязки Telegram (нужен личный токен) |
 | `xray_generate_dorks` | `company` (обязателен), `role`, `skills` | Поисковые запросы (Google и Яндекс) для прямого выхода на тимлидов и нанимающих менеджеров компании в LinkedIn, Telegram, Хабре и GitHub + шаблон первого письма |
 
-**Личный токен.** Инструменты `submit_lead`, `vote_lead`, `save_search` и `list_saved_searches`, а также просмотр контактов без гостевой задержки работают с заголовком `Authorization: Bearer mcp_…`. Выпустить токен можно в профиле на сайте (`https://openradar.fun/me`, раздел «Токен для ИИ-агента») и передать в настройки MCP-сервера:
-`"headers": { "Authorization": "Bearer mcp_…" }`.
+**Личный токен и защита записи.** Инструменты `submit_lead`, `vote_lead`, `save_search` и `list_saved_searches`, а также просмотр контактов без гостевой задержки работают с заголовком `Authorization: Bearer mcp_…` (`https://openradar.fun/me`, «Токен для ИИ-агента»). Вызовы записи используют двухшаговую защиту (`safety-ladder`): первый вызов возвращает `status: "held"` и `confirmation_token`, а фактическое действие выполняется только на повторный запрос с `confirm: true`.
 
 ## Установка плагина
 
@@ -71,7 +78,7 @@
 /plugin install openradar@openradar
 ```
 
-Этого достаточно: вместе ставятся скиллы (`/orders`, `/market`), агент-скаут и
+Этого достаточно: вместе ставятся скиллы, slash-команды (`/orders`, `/market`, `/xray`, `/research`, `/subscribe`), агент-скаут и
 беспарольный MCP-сервер (`https://openradar.fun/mcp`) — без токена и настройки.
 Личный токен нужен только для действий записи (публикация и голосование за
 лиды, сохранённые поиски).

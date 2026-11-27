@@ -8,12 +8,12 @@
     {
       "name": "openradar",
       "source": "./",
-      "description": "Search live freelance orders and remote jobs, estimate market pay from real priced leads, and contribute leads back. Skills (/orders, /market), a read-only scout agent, and a keyless MCP server.",
+      "description": "Search live freelance orders and remote jobs, estimate market pay and econometrics, generate X-Ray hiring dorks, subscribe to searches, and contribute leads back. Commands (/orders, /market, /xray, /research, /subscribe), scout agent, and MCP server.",
       "category": "data",
       "tags": ["jobs", "freelance", "mcp", "market-research", "remote"],
       "author": { "name": "Mikhail Sagalaev" },
       "homepage": "https://openradar.fun",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "mcpServers": [
         {
           "name": "openradar",

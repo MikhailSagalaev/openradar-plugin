@@ -1,7 +1,7 @@
 {
   "name": "openradar",
-  "description": "Search live freelance orders and remote jobs on the openradar network, estimate market pay from real leads, and contribute observed leads back to the shared hub. No paywalls: contacts stay in the post.",
-  "version": "0.3.0",
+  "description": "Search live freelance orders and remote jobs on the openradar network, estimate market pay and econometrics, generate X-Ray hiring dorks, subscribe to saved searches, and contribute observed leads back. No paywalls: contacts stay in the post.",
+  "version": "0.4.0",
   "author": {
     "name": "Mikhail Sagalaev",
     "url": "https://github.com/MikhailSagalaev"

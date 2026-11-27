@@ -44,7 +44,7 @@ npx skills add MikhailSagalaev/openradar-plugin
 - **Trae**：设置 → MCP → 添加远程服务器，URL 填 `https://openradar.fun/mcp`（Streamable HTTP）。
 - **Kimi CLI / CodeBuddy**：在各自 MCP 设置中添加远程 HTTP 服务器，端点相同。
 
-配置好后，智能体即可使用 `search_leads`（搜索）、`get_lead_details`（详情）、`estimate_compensation`（薪资估算）等工具；无需任何 API Key。
+配置好后，智能体即可使用 `search_leads`（搜索）、`get_lead_details`（详情）、`estimate_compensation`（薪资估算）、`get_market_analytics`、`get_research_report`、`get_research_index` 与 `xray_generate_dorks` 等 11 个工具；只读调用无需任何 API Key。
 
 ## 插件内容
 
@@ -55,8 +55,13 @@ npx skills add MikhailSagalaev/openradar-plugin
 | `skills/submit-lead` | 把观察到的线索（Telegram 帖子、RSS、邮件提醒）回馈到网络 |
 | `commands/orders.md` | `/orders <query>` — 最新线索表格 |
 | `commands/market.md` | `/market <skill>` — p25/中位数/p75 行情估算 |
+| `commands/xray.md` | `/xray <company> [role]` — 生成直连技术负责人的 X-Ray 搜索式与破冰信草稿 |
+| `commands/research.md` | `/research [role \| ru \| intl]` — 实时劳动力市场计量分析与每日活跃指数 |
+| `commands/subscribe.md` | `/subscribe <query>` — 订阅 Telegram 或 Webhook 新线索推送 |
+| `rules/openradar.mdc` | Cursor / Open Plugins 规范文件（同步至 `.cursor/rules/`） |
 | `agents/lead-scout.md` | 只读侦察智能体：盯查询、准备增量摘要 |
 | `.mcp.json` | MCP 连接（免登录访客访问） |
+| `.cursor-plugin/plugin.json` | Cursor 插件清单文件 |
 
 ## 使用礼仪
 

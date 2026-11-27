@@ -15,8 +15,9 @@ produce a digest.
 ## Procedure
 
 1. Each saved query is a set of filters: `query`, `type`, `market` (`ru`/`intl`),
-   `remote`, `skills`, `min_budget_rub`. Keep them narrow — the server filters, you
-   only summarize.
+   `remote`, `workplace` (`remote`/`hybrid`/`onsite`), `direction`, `grade`,
+   `occupation_code`, `skills`, `has_budget`, `min_budget_rub`. Keep them narrow —
+   the server filters, you only summarize.
 2. With the MCP server `openradar`: call `search_leads` with those filters,
    `since` = the time of the last run (an ISO date; `"24h"` on the first run),
    `sort: "new"`, `limit: 10`. While `next_offset` is present and you still need

@@ -37,6 +37,10 @@ text automatically. Do not include the `raw` payload.
 ## Where to send
 
 1. **Via MCP (`submit_lead`)**: when connected to `https://openradar.fun/mcp` with the user's personal token (`Authorization: Bearer mcp_…` from `https://openradar.fun/me`), call `submit_lead({ "title": "...", "text": "...", "type": "job" | "gig", "url": "...", "budget": 150000, "currency": "RUB", "skills": [...], "remote": true, "author": "...", "city": "..." })`.
+   `submit_lead` uses a **2-step safety-ladder**: the first call is a dry-run returning
+   `status: "held"`, a summary, and a `confirmation_token`. Show the summary to the
+   user and send the repeat call with identical arguments plus `confirm: true` and
+   `confirmation_token` only after the user approves.
 2. **A node you control**: create a webhook source
    (`radar source add --kind webhook --title "My parser"`) and POST up to 500
    observations to `POST /api/v2/ingest/<sourceId>` with header

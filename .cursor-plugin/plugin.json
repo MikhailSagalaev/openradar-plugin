@@ -1,0 +1,33 @@
+{
+  "name": "openradar",
+  "displayName": "openradar",
+  "version": "0.4.0",
+  "description": "Search live freelance orders and remote vacancies on the openradar network, estimate market pay and econometrics, generate X-Ray dorks, subscribe to saved searches, and contribute observed leads back.",
+  "author": {
+    "name": "Mikhail Sagalaev",
+    "url": "https://github.com/MikhailSagalaev"
+  },
+  "homepage": "https://openradar.fun",
+  "repository": "https://github.com/MikhailSagalaev/openradar-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "jobs",
+    "freelance",
+    "vacancies",
+    "leads",
+    "mcp",
+    "market-research"
+  ],
+  "category": "productivity",
+  "tags": [
+    "jobs",
+    "freelance",
+    "remote",
+    "mcp",
+    "salary-research"
+  ],
+  "skills": "./skills/",
+  "rules": "./rules/",
+  "agents": "./agents/",
+  "commands": "./commands/"
+}

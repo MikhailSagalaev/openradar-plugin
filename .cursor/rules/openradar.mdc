@@ -1,36 +1,63 @@
 ---
-description: Find live freelance orders, remote vacancies, developer pay estimates, and hiring leads via openradar MCP
-globs: *
+description: Find live freelance orders, remote vacancies, salary benchmarks, market econometrics, saved-search alerts, and hiring-manager contacts via openradar MCP
 alwaysApply: false
 ---
 
-# openradar Cursor Agent Rules
+# openradar Agent Rules
 
-When the user asks to find work, freelance gigs, jobs, tech salaries, or hiring manager contacts, use the `openradar` MCP server (`https://openradar.fun/mcp`).
+When the user asks to find work, freelance gigs, remote jobs, developer compensation, labour-market statistics, or hiring manager contacts, use the `openradar` MCP server (`https://openradar.fun/mcp`).
 
-## Available Tools
+## Available MCP Tools (11)
+
+### Discovery & Analytics (no token required)
 
 1. **`search_leads`**:
-   - `query`: keywords or stack (e.g. "React Next.js", "Golang Kafka").
+   - `query`: keywords or stack (e.g. `"React Next.js"`, `"Golang Kafka"`).
    - `type`: `job` (employment) or `gig` (freelance order).
+   - `market`: `ru` (Russian-language posts) or `intl` (global/English).
+   - `remote`: boolean (`true` for remote work).
    - `workplace`: `remote`, `hybrid`, or `onsite`.
-   - `direction`: engineering role (e.g. `backend`, `frontend`, `qa`, `devops`, `fullstack`, `mobile`, `design`, `ai`).
-   - `skills`: array of technologies, e.g. `["TypeScript", "PostgreSQL"]`.
-   - `min_budget_rub`: minimum budget or monthly salary in roubles.
-   - `since`: "24h", "7d", or ISO date.
-   - `sort`: `new`, `score`, or `budget`.
+   - `direction`: role direction (`backend`, `frontend`, `fullstack`, `devops`, `qa`, `mobile`, `design`, `ai`, `data`, `security`, `product`, `marketing`).
+   - `occupation_code`: 4-digit ILO ISCO-08 code(s), comma-separated (e.g. `"2512,2513"`).
+   - `skills`: array of stack tags (matches any of them).
+   - `grade`: `intern`, `junior`, `middle`, `senior`, or `lead`.
+   - `company`: employer or client company name.
+   - `has_budget`: `true` to keep only priced leads.
+   - `min_budget_rub`: minimum budget or monthly salary in RUB (currencies converted).
+   - `since`: `"24h"`, `"7d"`, or ISO date.
+   - `sort`: `new` (default), `relevance`, `score`, or `budget`.
+   - `limit` (1-50, default 10) and `offset` (`next_offset` for paging).
 
 2. **`get_lead_details`**:
-   - Call with `id` from `search_leads` to retrieve full vacancy text and contacts for the top 1-3 candidates.
+   - Call with `id` from `search_leads` for full text, contacts (when the caller tier allows), source, votes, and score breakdown on shortlisted leads only.
 
-3. **`get_market_analytics`**:
-   - Call with `type: "job"` or `"gig"` to inspect the top 15 in-demand skills and median budget across current openings.
+3. **`estimate_compensation`**:
+   - Call with `type` (`job` | `gig`, required), `title`, `skills`, `grade`, `currency` (`RUB` | `USD` | `EUR`). Returns real 90-day p25, median, p75, sample count, and example leads. Never invent figures when `count < 3` or `basis === "none"`.
 
-4. **`xray_generate_dorks`**:
-   - Call with `company`, `role`, and `skills` to generate targeted Boolean search queries for finding hiring managers on LinkedIn, Telegram, Habr, and GitHub.
+4. **`get_market_analytics`**:
+   - Call with `type: "job" | "gig"` for top 15 in-demand skills, workplace shares, direction breakdown, ISCO-08 occupations, AI exposure, and median budget across the latest 200 visible leads.
 
-## Presentation Guidelines
+5. **`get_research_report`**:
+   - Call with optional `period` (`YYYY-MM`), `role` (e.g. `backend`, `frontend`, `devops`, `qa`, `ai`), and `section` (`all`, `econometrics`, `gigs`) for live 30-day or archived empirical report data (salary heatmaps, Mincer OLS, ANOVA, Blinder-Oaxaca, Gini/Theil/HHI).
 
-- Format listings in clean markdown with Title, Compensation, Format (`remote`/`hybrid`/`onsite`), Tech Stack, and Direct Link.
+6. **`get_research_index`**:
+   - Call with optional `scope` (`all`, `ru`, `intl`) for the daily hiring & freelance volume index (base 100), 7-day rolling averages, per-role indices, and panel boards.
+
+7. **`xray_generate_dorks`**:
+   - Call with `company` (required), optional `role`, and `skills` to build Boolean search queries (Google/Yandex) for team leads and hiring managers across LinkedIn, Telegram, Habr, and GitHub, plus an outreach draft.
+
+### Authenticated Actions (`Authorization: Bearer mcp_...` from `https://openradar.fun/me`)
+
+8. **`list_saved_searches`**:
+   - Check the user's active feed subscriptions and whether Telegram alerts are linked.
+
+9. **`save_search`**, **`submit_lead`**, **`vote_lead`** (2-step Safety-Ladder):
+   - Always pass through a dry-run hold first: the initial call returns `status: "held"` with a summary and `confirmation_token`. Show the summary to the user and repeat the exact call with `confirm: true` and `confirmation_token` only after the user approves.
+   - Ask before calling `save_search` or `submit_lead`. Never fabricate contacts or bypass guest delays.
+
+## Output & Brand Rules
+
+- Present leads cleanly with Title, Pay/Budget, Format (`remote`/`hybrid`/`onsite`/city), Stack, Age, and Link (`https://openradar.fun/leads/<id>` or original `url`).
+- Guest tier sees a delayed feed without contacts — state this honestly instead of pretending contacts exist.
 - Brand name is strictly lowercase `openradar`.
 - Do not use decorative emojis.
